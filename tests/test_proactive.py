@@ -74,3 +74,14 @@ class ProactiveArchives(unittest.TestCase):
                 self.assertEqual(archive.namelist(), [member])
                 self.assertIsNone(archive.testzip())
                 self.assertEqual(archive.read(member), (ROOT / "skills" / member).read_bytes())
+
+
+class ProactiveSettings(unittest.TestCase):
+    def test_routine_commands_do_not_require_bypass_mode(self):
+        permissions = json.loads((ROOT / "guidance" / "settings.example.json").read_text())["permissions"]
+        self.assertEqual(permissions["defaultMode"], "acceptEdits")
+        allow, ask, deny = (set(permissions[key]) for key in ("allow", "ask", "deny"))
+        self.assertFalse(allow & (ask | deny))
+        self.assertTrue({"WebFetch", "WebSearch", "Bash(npm test)", "Bash(pnpm run build)", "Bash(yarn run dev)"} <= allow)
+        self.assertTrue({"Bash(git push *)", "Bash(vercel --prod *)"} <= ask)
+        self.assertTrue({"Bash(rm -rf *)", "Bash(git push --force *)", "Bash(sudo *)"} <= deny)
