@@ -6,6 +6,7 @@ Version 3.2.0. Pick your surface. Only Devin was run in this repository; every o
 |---|---|---|
 | Claude chat (claude.ai, Claude apps) | `dist/hinshitsu-claude.zip` | no: 1 assistant |
 | ChatGPT (chatgpt.com, ChatGPT apps) | `dist/hinshitsu-chatgpt.zip`, or the paste-in block | no: 1 assistant |
+| Claude Console and Claude API (custom skill) | `dist/hinshitsu-console.zip` | no: 1 assistant |
 | Claude Code | the whole repository as a plugin | yes |
 | Codex, ChatGPT Work | `dist/hinshitsu-codex.zip` | yes |
 | Devin | the whole repository | yes |
@@ -22,6 +23,17 @@ Version 3.2.0. Pick your surface. Only Devin was run in this repository; every o
 4. In a new chat, write: `baby bird me: <your request>`.
 
 Source: https://support.claude.com/en/articles/12512198-how-to-create-custom-skills
+
+## Claude Console and Claude API
+
+Use this zip, not `hinshitsu-claude.zip`: the Skills API rejects a skill name that holds "claude".
+
+1. Download `dist/hinshitsu-console.zip` from this repository.
+2. In the Claude Console, open Skills, choose to create a skill, and upload the zip file.
+3. In a request, add the skill and the code execution tool; a skill needs it.
+4. Write: `baby bird me: <your request>`.
+
+Source: https://platform.claude.com/docs/en/build-with-claude/skills-guide (read on 2026-12-16)
 
 ## ChatGPT
 

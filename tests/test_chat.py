@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from hinshitsu_text import BANNED_RE, strip_quotes  # noqa: E402
 
-SKILLS = {"claude": ROOT / "chat/claude/hinshitsu-claude", "chatgpt": ROOT / "chat/chatgpt/hinshitsu-chatgpt"}
+SKILLS = {"claude": ROOT / "chat/claude/hinshitsu-claude", "chatgpt": ROOT / "chat/chatgpt/hinshitsu-chatgpt",
+          "console": ROOT / "chat/console/hinshitsu-console"}
 
 
 def load(path, name):
@@ -137,9 +138,17 @@ class SkillForm(unittest.TestCase):
             for n, line in enumerate((folder / "SKILL.md").read_text(encoding="utf-8").splitlines(), 1):
                 self.assertIsNone(BANNED_RE.search(strip_quotes(line)), "%s line %d: %s" % (key, n, line[:80]))
 
-    def test_the_2_skills_carry_the_same_report_checker(self):
-        self.assertEqual((SKILLS["claude"] / "scripts/report_check.py").read_bytes(),
-                         (SKILLS["chatgpt"] / "scripts/report_check.py").read_bytes())
+    def test_the_skills_carry_the_same_report_checker(self):
+        for key in ("chatgpt", "console"):
+            self.assertEqual((SKILLS["claude"] / "scripts/report_check.py").read_bytes(),
+                             (SKILLS[key] / "scripts/report_check.py").read_bytes(), key)
+
+    def test_the_console_skill_name_meets_the_api_rules(self):
+        # Anthropic's Skills API rejects a name over 64 characters or one that holds "anthropic" or "claude".
+        text = (SKILLS["console"] / "SKILL.md").read_text(encoding="utf-8")
+        name = re.search(r"^name: (.+)$", text, re.M).group(1)
+        self.assertRegex(name, r"^[a-z0-9-]{1,64}$")
+        self.assertNotRegex(name, r"anthropic|claude")
 
     def test_chatgpt_has_a_paste_in_form_for_accounts_without_skills(self):
         text = (ROOT / "chat/chatgpt/PASTE-IN.md").read_text(encoding="utf-8")
@@ -174,13 +183,15 @@ class Package(unittest.TestCase):
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
             for d in (a, b):
                 subprocess.run([sys.executable, str(ROOT / "scripts/package.py"), d], capture_output=True, text=True)
-            for name in ("hinshitsu-claude.zip", "hinshitsu-chatgpt.zip", "hinshitsu-plugin.zip", "hinshitsu-codex.zip"):
+            for name in ("hinshitsu-claude.zip", "hinshitsu-chatgpt.zip", "hinshitsu-console.zip", "hinshitsu-plugin.zip",
+                         "hinshitsu-codex.zip"):
                 self.assertEqual((Path(a) / name).read_bytes(), (Path(b) / name).read_bytes(), name)
 
     def test_the_committed_dist_folder_is_current(self):
         with tempfile.TemporaryDirectory() as d:
             subprocess.run([sys.executable, str(ROOT / "scripts/package.py"), d], capture_output=True, text=True)
-            for name in ("hinshitsu-claude.zip", "hinshitsu-chatgpt.zip", "hinshitsu-plugin.zip", "hinshitsu-codex.zip"):
+            for name in ("hinshitsu-claude.zip", "hinshitsu-chatgpt.zip", "hinshitsu-console.zip", "hinshitsu-plugin.zip",
+                         "hinshitsu-codex.zip"):
                 self.assertEqual((ROOT / "dist" / name).read_bytes(), (Path(d) / name).read_bytes(),
                                  "run `python3 scripts/package.py dist`: %s is out of date" % name)
 

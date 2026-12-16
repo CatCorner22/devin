@@ -64,6 +64,7 @@ Ordinary Claude chat and ordinary ChatGPT cannot start a sub-agent, so the 7 ski
 | Surface | Skill | Upload | Tested in this repository |
 |---|---|---|---|
 | Claude chat (claude.ai and the apps) | [`chat/claude/hinshitsu-claude/`](chat/claude/hinshitsu-claude/SKILL.md) | [`dist/hinshitsu-claude.zip`](dist/hinshitsu-claude.zip) | no |
+| Claude Console and Claude API | [`chat/console/hinshitsu-console/`](chat/console/hinshitsu-console/SKILL.md) | [`dist/hinshitsu-console.zip`](dist/hinshitsu-console.zip) | no |
 | ChatGPT (chatgpt.com and the apps) | [`chat/chatgpt/hinshitsu-chatgpt/`](chat/chatgpt/hinshitsu-chatgpt/SKILL.md); without Skills, [`chat/chatgpt/PASTE-IN.md`](chat/chatgpt/PASTE-IN.md) | [`dist/hinshitsu-chatgpt.zip`](dist/hinshitsu-chatgpt.zip) | no |
 
 [`INSTALL.md`](INSTALL.md) gives the steps for each of the 9 surfaces. `python3 scripts/package.py dist` writes the 4 zip files; [`dist/hinshitsu-codex.zip`](dist/hinshitsu-codex.zip) holds the 7 skills in the layout Codex reads, with an installer.

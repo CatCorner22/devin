@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Write the files a person uploads or installs. Usage: package.py <output folder>
 
-Writes 4 zip files:
+Writes 5 zip files:
   hinshitsu-claude.zip   the skill for ordinary Claude chat; its root is the folder `hinshitsu-claude/`
   hinshitsu-chatgpt.zip  the skill for ordinary ChatGPT; its root is the folder `hinshitsu-chatgpt/`
+  hinshitsu-console.zip  the custom skill for the Claude Console and API; its root is the folder `hinshitsu-console/`
   hinshitsu-plugin.zip   the 7 skills with scripts, templates, adapters and both manifests; its root is `hinshitsu/`
   hinshitsu-codex.zip    the 7 skills laid out for Codex (`.agents/skills`), with an installer; its root is
                          `hinshitsu-codex/`
-The same files give the same bytes on every run. Exit 0 when the 4 files are written, 2 on a usage error.
+The same files give the same bytes on every run. Exit 0 when the 5 files are written, 2 on a usage error.
 Standard library only.
 """
 import re
@@ -16,7 +17,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CHAT_SKILLS = ("chat/claude/hinshitsu-claude", "chat/chatgpt/hinshitsu-chatgpt")
+CHAT_SKILLS = ("chat/claude/hinshitsu-claude", "chat/chatgpt/hinshitsu-chatgpt", "chat/console/hinshitsu-console")
 PLUGIN_PARTS = (".claude-plugin", "adapters", "scripts", "skills", "templates",
                 "plugin.json", "README.md", "TESTING.md", "CHANGELOG.md", "LICENSE")
 SKIP_DIRS = {"__pycache__", "example"}  # the worked example is a record of 1 run, not a part of the skills

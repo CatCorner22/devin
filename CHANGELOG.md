@@ -2,6 +2,10 @@
 
 Rule 20.3 requires 1 entry for each amendment of a skill. Newest first.
 
+## Unreleased — 2026-12-16
+
+- `chat/console/hinshitsu-console/` and `dist/hinshitsu-console.zip`: the single-assistant skill as a custom skill for the Claude Console and the Claude API. The Skills API rejects a name that holds "claude", so `hinshitsu-claude.zip` cannot be uploaded there. `INSTALL.md`, `README.md`, `scripts/package.py`; 1 test (200 in all). Not run on that surface.
+
 ## 3.2.0 — 2026-11-24
 
 For day-to-day use on Devin, at the USER's request ("save Hinshitsu for Devin, but only after you optimize it for operational use"). Each item answers a friction item of the 2 recorded runs (`runs/*/FRICTION.md`). No independent session has reviewed this version, and no run has been made under it.
