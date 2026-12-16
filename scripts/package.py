@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CHAT_SKILLS = ("chat/claude/hinshitsu-claude", "chat/chatgpt/hinshitsu-chatgpt")
-PLUGIN_PARTS = (".claude-plugin", "adapters", "scripts", "skills", "templates",
+PLUGIN_PARTS = (".claude-plugin/plugin.json", "adapters", "scripts", "skills", "templates",
                 "plugin.json", "README.md", "TESTING.md", "CHANGELOG.md", "LICENSE")
 SKIP_DIRS = {"__pycache__", "example"}  # the worked example is a record of 1 run, not a part of the skills
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)

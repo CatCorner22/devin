@@ -1,0 +1,76 @@
+import json
+import os
+from pathlib import Path
+import subprocess
+import unittest
+from zipfile import ZipFile
+
+
+ROOT = Path(__file__).resolve().parents[1] / "claude-proactive"
+
+
+class ProactiveHooks(unittest.TestCase):
+    def run_hook(self, event, extra=None, raw=None):
+        config = json.loads((ROOT / "hooks" / "hooks.json").read_text())
+        command = config["hooks"][event][0]["hooks"][0]["command"]
+        result = subprocess.run(
+            command,
+            shell=True,
+            cwd=ROOT.parent,
+            env=dict(os.environ, CLAUDE_PLUGIN_ROOT=str(ROOT)),
+            input=raw if raw is not None else json.dumps({"hook_event_name": event, **(extra or {})}),
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        self.assertEqual(result.stderr, "")
+        return json.loads(result.stdout) if result.stdout else None
+
+    def test_session_start_injects_gate(self):
+        result = self.run_hook("SessionStart", {"source": "startup"})
+        self.assertEqual(result["hookSpecificOutput"], {
+            "hookEventName": "SessionStart",
+            "additionalContext": (ROOT / "guidance" / "always-on.md").read_text().strip(),
+        })
+
+    def test_stop_blocks_handoffs(self):
+        for message in (
+            "I reviewed the code. You can run the test.",
+            "- **You’ll need to** download the attachment.",
+            "You'll need to print the file.",
+            "Let me know if you want me to finish.",
+            "Then please paste the output.",
+            "Simply open the report.",
+        ):
+            with self.subTest(message=message):
+                result = self.run_hook("Stop", {"last_assistant_message": message, "stop_hook_active": False})
+                self.assertEqual(result["decision"], "block")
+                self.assertIn("never bypass a control", result["reason"])
+
+    def test_stop_allows_legitimate_endings(self):
+        for message in (
+            "I ran the test and attached the result.",
+            "Teaching: Run the script.\nYou can run the examples afterward.",
+            "Approval required: Please open the authorization dialog.",
+            "Blocked: You’ll need to upload the source only you can access.",
+            "Optional: You can run it again later.",
+            "Examples:\n```text\nYou can run the tests.\n```",
+            '> You can run the tests.\n“You can run it” was the text I found.',
+        ):
+            with self.subTest(message=message):
+                self.assertIsNone(self.run_hook("Stop", {"last_assistant_message": message}))
+
+    def test_stop_does_not_loop_or_read_missing_message(self):
+        self.assertIsNone(self.run_hook("Stop", {"stop_hook_active": True, "last_assistant_message": "You can run it."}))
+        self.assertIsNone(self.run_hook("Stop"))
+        self.assertIsNone(self.run_hook("Stop", raw="{broken"))
+
+
+class ProactiveArchives(unittest.TestCase):
+    def test_bundles_match_the_skill_sources(self):
+        for name in ("proactive-agency", "verify-deliverables"):
+            with self.subTest(name=name), ZipFile(ROOT / "dist" / f"{name}.zip") as archive:
+                member = f"{name}/SKILL.md"
+                self.assertEqual(archive.namelist(), [member])
+                self.assertIsNone(archive.testzip())
+                self.assertEqual(archive.read(member), (ROOT / "skills" / member).read_bytes())

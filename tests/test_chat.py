@@ -168,6 +168,7 @@ class Package(unittest.TestCase):
             for needle in ("hinshitsu/plugin.json", "hinshitsu/.claude-plugin/plugin.json", "hinshitsu/skills/hinshitsu/SKILL.md",
                            "hinshitsu/scripts/hinshitsu_check.py", "hinshitsu/templates/roles/final-auditor.md"):
                 self.assertIn(needle, names)
+            self.assertNotIn("hinshitsu/.claude-plugin/marketplace.json", names)
             self.assertFalse(any(n.startswith(("hinshitsu/runs/", "hinshitsu/build-record/", "hinshitsu/tests/")) for n in names))
 
     def test_package_is_the_same_bytes_on_a_second_run(self):

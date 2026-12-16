@@ -1,0 +1,12 @@
+{
+  "name": "catcorner22-tools",
+  "description": "CatCorner22 tools for Claude Code.",
+  "owner": {"name": "CatCorner22"},
+  "plugins": [
+    {
+      "name": "proactive-agency",
+      "source": "./claude-proactive",
+      "description": "Use available tools, recover from ordinary blockers, and verify the work before handing it back."
+    }
+  ]
+}
