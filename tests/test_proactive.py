@@ -60,6 +60,15 @@ class ProactiveHooks(unittest.TestCase):
             with self.subTest(message=message):
                 self.assertIsNone(self.run_hook("Stop", {"last_assistant_message": message}))
 
+    def test_stop_ignores_list_code_fences_then_resumes_scanning(self):
+        for opening, closing in (("- ```bash", "  ```"), ("1. ~~~text", "   ~~~"), ("  ```", "  ```")):
+            with self.subTest(opening=opening):
+                message = f"{opening}\n- {closing.strip()}\nYou can run this example.\n{closing}"
+                self.assertIsNone(self.run_hook("Stop", {"last_assistant_message": message}))
+                message += "\n\nYou’ll need to run the actual test."
+                result = self.run_hook("Stop", {"last_assistant_message": message})
+                self.assertEqual(result["decision"], "block")
+
     def test_stop_does_not_loop_or_read_missing_message(self):
         self.assertIsNone(self.run_hook("Stop", {"stop_hook_active": True, "last_assistant_message": "You can run it."}))
         self.assertIsNone(self.run_hook("Stop"))

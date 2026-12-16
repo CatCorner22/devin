@@ -18,7 +18,8 @@ HANDOFF = re.compile(
     re.IGNORECASE,
 )
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
-LIST_MARK = re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+|#{1,6}\s+)")
+LIST_MARK = re.compile(r"^\s*(?:(?:[-*+]|\d+[.)])\s+)+")
+HEADING_MARK = re.compile(r"^\s*#{1,6}\s+")
 INLINE = re.compile(r"(`+).*?\1|“[^”]*”|\"[^\"\n]*\"")
 EXPECTED_HANDOFF = re.compile(r"^(?:optional(?:\s+for you)?|approval required|blocked|tried)\s*:", re.IGNORECASE)
 
@@ -26,17 +27,18 @@ EXPECTED_HANDOFF = re.compile(r"^(?:optional(?:\s+for you)?|approval required|bl
 def prose_lines(message):
     fence = None
     for line in message.splitlines():
-        marker = FENCE.match(line)
+        fence_line = line if fence else LIST_MARK.sub("", line)
+        marker = FENCE.match(fence_line)
         if marker:
             chars = marker.group(1)
             if fence is None:
                 fence = chars
-            elif chars[0] == fence[0] and len(chars) >= len(fence) and not line[marker.end():].strip():
+            elif chars[0] == fence[0] and len(chars) >= len(fence) and not fence_line[marker.end():].strip():
                 fence = None
             continue
         if fence or line.lstrip().startswith(">"):
             continue
-        line = LIST_MARK.sub("", line).replace("**", "").strip()
+        line = HEADING_MARK.sub("", LIST_MARK.sub("", line)).replace("**", "").strip()
         if line:
             yield line
 
