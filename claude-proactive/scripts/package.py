@@ -11,8 +11,12 @@ NAME = re.compile(r"[a-z0-9-]{1,64}")
 LIMIT = 30_000_000
 
 
+def normalize_line_endings(data):
+    return data.replace(b"\r\n", b"\n")
+
+
 def validate_skill(data, expected_name):
-    first, _, rest = data.decode("utf-8").partition("\n")
+    first, _, rest = normalize_line_endings(data).decode("utf-8").partition("\n")
     header, separator, body = rest.partition("\n---\n")
     if first != "---" or not separator or not body.strip():
         raise ValueError(f"{expected_name}: missing frontmatter or skill body")
@@ -37,7 +41,7 @@ def validate_archive(archive, name, source):
             raise ValueError(f"{name}: invalid ZIP layout, size or CRC")
         data = bundle.read(member)
         validate_skill(data, name)
-        if data != source:
+        if normalize_line_endings(data) != normalize_line_endings(source):
             raise ValueError(f"{name}: ZIP is out of sync with SKILL.md")
 
 
@@ -52,7 +56,7 @@ def main():
     if not args.check:
         dist.mkdir(exist_ok=True)
     for skill in sources:
-        name, source = skill.parent.name, skill.read_bytes()
+        name, source = skill.parent.name, normalize_line_endings(skill.read_bytes())
         archive = dist / f"{name}.zip"
         if not args.check:
             validate_skill(source, name)

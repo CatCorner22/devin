@@ -1,7 +1,10 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
+import sys
+import tempfile
 import unittest
 from zipfile import ZipFile
 
@@ -82,7 +85,24 @@ class ProactiveArchives(unittest.TestCase):
                 member = f"{name}/SKILL.md"
                 self.assertEqual(archive.namelist(), [member])
                 self.assertIsNone(archive.testzip())
-                self.assertEqual(archive.read(member), (ROOT / "skills" / member).read_bytes())
+                self.assertEqual(archive.read(member), (ROOT / "skills" / member).read_bytes().replace(b"\r\n", b"\n"))
+
+    def test_check_and_build_with_crlf_skill_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = Path(tmp) / "claude-proactive"
+            for folder in ("dist", "scripts", "skills"):
+                shutil.copytree(ROOT / folder, checkout / folder)
+            for skill in (checkout / "skills").glob("*/SKILL.md"):
+                source = skill.read_bytes().replace(b"\r\n", b"\n")
+                skill.write_bytes(source.replace(b"\n", b"\r\n"))
+
+            command = [sys.executable, str(checkout / "scripts" / "package.py")]
+            for args in (["--check"], []):
+                result = subprocess.run(command + args, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+            for expected in (ROOT / "dist").glob("*.zip"):
+                self.assertEqual((checkout / "dist" / expected.name).read_bytes(), expected.read_bytes())
 
 
 class ProactiveSettings(unittest.TestCase):

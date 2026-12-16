@@ -66,4 +66,4 @@ claude plugin validate --strict claude-proactive
 claude plugin validate --strict .claude-plugin/marketplace.json
 ```
 
-The check requires exactly one `<skill-name>/SKILL.md` in each archive for the current two text-only skills. It verifies UTF-8 metadata, a nonempty body, ZIP layout, size and CRC, and byte-for-byte agreement with the sources. The tests exercise the configured hook commands with input JSON. They do not stand in for a real Claude turn, account upload or policy check. See [research and source links](RESEARCH.md).
+The check requires exactly one `<skill-name>/SKILL.md` in each archive for the current two text-only skills. It verifies UTF-8 metadata, a nonempty body, ZIP layout, size and CRC, and agreement with the sources after normalizing CRLF line endings. The tests exercise the configured hook commands with input JSON. They do not stand in for a real Claude turn, account upload or policy check. See [research and source links](RESEARCH.md).
