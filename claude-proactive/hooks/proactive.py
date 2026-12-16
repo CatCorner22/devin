@@ -31,11 +31,13 @@ def prose_lines(message):
         marker = FENCE.match(fence_line)
         if marker:
             chars = marker.group(1)
-            if fence is None:
+            remainder = fence_line[marker.end():]
+            if fence is None and (chars[0] == "~" or "`" not in remainder):
                 fence = chars
-            elif chars[0] == fence[0] and len(chars) >= len(fence) and not fence_line[marker.end():].strip():
+                continue
+            if fence and chars[0] == fence[0] and len(chars) >= len(fence) and not remainder.strip():
                 fence = None
-            continue
+                continue
         if fence or line.lstrip().startswith(">"):
             continue
         line = HEADING_MARK.sub("", LIST_MARK.sub("", line)).replace("**", "").strip()

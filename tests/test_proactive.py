@@ -72,6 +72,11 @@ class ProactiveHooks(unittest.TestCase):
                 result = self.run_hook("Stop", {"last_assistant_message": message})
                 self.assertEqual(result["decision"], "block")
 
+    def test_stop_scans_after_inline_triple_backtick_span(self):
+        message = "- ```npm test``` runs tests.\n\nYou can run the tests yourself."
+        result = self.run_hook("Stop", {"last_assistant_message": message})
+        self.assertEqual(result["decision"], "block")
+
     def test_stop_does_not_loop_or_read_missing_message(self):
         self.assertIsNone(self.run_hook("Stop", {"stop_hook_active": True, "last_assistant_message": "You can run it."}))
         self.assertIsNone(self.run_hook("Stop"))
