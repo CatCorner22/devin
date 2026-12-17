@@ -28,7 +28,7 @@ REQUIRED_FILES = [
     "templates/MINDMAP.md", "templates/CONNECTIONS.md",
     "templates/AUDIT-LOG.md", "templates/COVERAGE-LEDGER.md", "templates/DELIVERY-REPORT.md",
     "templates/FRAMEWORK.md", "templates/SESSION-STATE.md",
-    "INSTALL.md", "chat/claude/hinshitsu-claude/SKILL.md", "chat/chatgpt/hinshitsu-chatgpt/SKILL.md",
+    "INSTALL.md", "chat/claude/hinshitsu-claude/SKILL.md", "chat/chatgpt/hinshitsu-chatgpt/SKILL.md", "chat/console/hinshitsu-console/SKILL.md",
     "chat/chatgpt/PASTE-IN.md", "codex/README.md", "codex/install.py", "scripts/package.py", "scripts/hinshitsu_check.py", "scripts/hinshitsu_log.py", "scripts/hinshitsu_text.py", "scripts/lint.py",
     "skills/hinshitsu-gauge/scripts/gauge.py",
     "adapters/claude-code.md", "adapters/cursor.md", "adapters/devin.md",
